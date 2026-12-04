@@ -46,15 +46,21 @@ namespace Voalaft.API.Servicios.Implementacion
             }
         }
 
+        public Task<bool> SolicitaCodigoArticulo() => _articulosRepositorio.SolicitaCodigoArticulo();
+
         public async Task<CatArticulos> IME_CatArticulos(CatArticulos catArticulo)
         {
             try
             {
-                if(catArticulo.bInsumoFinal)
+                if (catArticulo.Articulo == 0 && !await _articulosRepositorio.SolicitaCodigoArticulo()) catArticulo.Clave = "";
+                if (catArticulo.Activo && await _articulosRepositorio.ExisteDuplicado(catArticulo))
+                    throw new InvalidOperationException("Ya existe un artículo con ese código o nombre.");
+
+                if(catArticulo.bInsumoFinal && catArticulo.Activo)
                 {
                     var pb = new CatProductosBase
                     {
-                        ProductoBase = 0,
+                        ProductoBase = catArticulo.IdProductoBase,
                         Descripcion = catArticulo.Descripcion,
                         TipoUnidad = catArticulo.TipoUnidad == null ? (short)1 : (short)catArticulo.TipoUnidad,
                         Activo=true,

@@ -25,6 +25,28 @@ namespace Voalaft.Data.Implementaciones
             
         }
 
+        public async Task<bool> SolicitaCodigoArticulo()
+        {
+            using var con = _conexion.ObtenerSqlConexion();
+            await con.OpenAsync();
+            using var cmd = new SqlCommand("SELECT cValor FROM CAT_Parametros WHERE cParametro = @nombre", con);
+            cmd.Parameters.Add("@nombre", SqlDbType.VarChar, 50).Value = "CM_SolicitaCodigoArticulo";
+            var valor = await cmd.ExecuteScalarAsync();
+            return valor == null || valor == DBNull.Value || valor.ToString()?.Trim() == "1";
+        }
+        public async Task<bool> ExisteDuplicado(CatArticulos articulo)
+        {
+            using var con = _conexion.ObtenerSqlConexion();
+            await con.OpenAsync();
+            using var cmd = new SqlCommand(@"SELECT CASE WHEN EXISTS
+                (SELECT 1 FROM CAT_Articulos WHERE nIDArticulo <> @id AND
+                ((@clave <> '' AND LTRIM(RTRIM(cClave)) = @clave) OR LTRIM(RTRIM(cDescripcion)) = @descripcion))
+                THEN 1 ELSE 0 END", con);
+            cmd.Parameters.Add("@id", SqlDbType.Int).Value = articulo.Articulo;
+            cmd.Parameters.Add("@clave", SqlDbType.VarChar, 20).Value = (articulo.Clave ?? "").Trim();
+            cmd.Parameters.Add("@descripcion", SqlDbType.VarChar, 200).Value = (articulo.Descripcion ?? "").Trim();
+            return (int)await cmd.ExecuteScalarAsync() == 1;
+        }
         public async Task<CatArticulos> IME_CatArticulos(CatArticulos catArticulo)
         {
             try
@@ -32,9 +54,39 @@ namespace Voalaft.Data.Implementaciones
                 using (var con = _conexion.ObtenerSqlConexion())
                 {
                     con.Open();
+                    using var transaction = con.BeginTransaction();
+                    if (catArticulo.Articulo == 0)
+                    {
+                        using var config = new SqlCommand("SELECT cValor FROM CAT_Parametros WHERE cParametro = @nombre", con, transaction);
+                        config.Parameters.Add("@nombre", SqlDbType.VarChar, 50).Value = "CM_SolicitaCodigoArticulo";
+                        var valor = await config.ExecuteScalarAsync();
+                        bool solicita = valor == null || valor == DBNull.Value || valor.ToString()?.Trim() == "1";
+                        if (!solicita)
+                        {
+                            using var bloqueo = new SqlCommand("SELECT COUNT(*) FROM CAT_Articulos WITH (UPDLOCK, HOLDLOCK)", con, transaction);
+                            await bloqueo.ExecuteScalarAsync();
+                            using var generar = new SqlCommand("CAT_CON_GeneraClaveArticulo", con, transaction) { CommandType = CommandType.StoredProcedure };
+                            catArticulo.Clave = Convert.ToString(await generar.ExecuteScalarAsync());
+                            if (string.IsNullOrWhiteSpace(catArticulo.Clave)) throw new InvalidOperationException("No se pudo generar el código del artículo.");
+                        }
+                        else if (string.IsNullOrWhiteSpace(catArticulo.Clave)) throw new InvalidOperationException("El código del artículo es obligatorio.");
+                    }                    if (catArticulo.Activo)
+                    {
+                        using var validar = new SqlCommand(@"SELECT CASE WHEN EXISTS
+                            (SELECT 1 FROM CAT_Articulos WITH (UPDLOCK, HOLDLOCK)
+                             WHERE nIDArticulo <> @id AND
+                             ((@clave <> '' AND LTRIM(RTRIM(cClave)) = @clave) OR LTRIM(RTRIM(cDescripcion)) = @descripcion))
+                            THEN 1 ELSE 0 END", con, transaction);
+                        validar.Parameters.Add("@id", SqlDbType.Int).Value = catArticulo.Articulo;
+                        validar.Parameters.Add("@clave", SqlDbType.VarChar, 20).Value = (catArticulo.Clave ?? "").Trim();
+                        validar.Parameters.Add("@descripcion", SqlDbType.VarChar, 200).Value = (catArticulo.Descripcion ?? "").Trim();
+                        if ((int)await validar.ExecuteScalarAsync() == 1)
+                            throw new InvalidOperationException("Ya existe un artículo con ese código o nombre.");
+                    }
                     SqlCommand cmd = new SqlCommand()
                     {
                         Connection = con,
+                        Transaction = transaction,
                         CommandText = "RST_IME_CAT_Articulo",
                         CommandType = CommandType.StoredProcedure,
                     };
@@ -73,11 +125,13 @@ namespace Voalaft.Data.Implementaciones
 
                     await cmd.ExecuteNonQueryAsync();
 
-                    int folio = (int)returnValue.Value; 
+                    int folio = (int)returnValue.Value;
+                    if (folio <= 0) throw new InvalidOperationException("No se pudo guardar el artículo.");
 
                     SqlCommand cmdDelPrecios = new SqlCommand()
                     {
                         Connection = con,
+                        Transaction = transaction,
                         CommandText = "DELETE FROM CAT_Precios WHERE nIdArticulo="+ folio.ToString(),
                         CommandType = CommandType.Text,
                     };
@@ -91,6 +145,7 @@ namespace Voalaft.Data.Implementaciones
                             SqlCommand cmdInsPrecios = new SqlCommand()
                             {
                                 Connection = con,
+                                Transaction = transaction,
                                 CommandText = "RST_IME_CAT_PrecioArticulo",
                                 CommandType = CommandType.StoredProcedure,
                             };
@@ -98,11 +153,12 @@ namespace Voalaft.Data.Implementaciones
                             cmdInsPrecios.Parameters.AddWithValue("@nIdArticulo", folio);
                             cmdInsPrecios.Parameters.AddWithValue("@nPrecio", precio.Precio);
                             cmdInsPrecios.Parameters.AddWithValue("@cUsuario", catArticulo.Usuario);
-                            cmd.Parameters.AddWithValue("@cNombreMaquina", catArticulo.Maquina);
+                            cmdInsPrecios.Parameters.AddWithValue("@cNombreMaquina", catArticulo.Maquina);
 
                             await cmdInsPrecios.ExecuteNonQueryAsync();
                         }
                     }
+                    transaction.Commit();
                 }
             }
             catch (Exception ex)

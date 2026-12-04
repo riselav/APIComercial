@@ -1,4 +1,4 @@
-using Voalaft.API.Utils;
+﻿using Voalaft.API.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Voalaft.API.Servicios.Interfaces;
 using Voalaft.Data.Entidades;
@@ -24,6 +24,11 @@ namespace Voalaft.API.Controllers
         }
 
         
+        [HttpPost("SolicitaCodigoArticulo")]
+        public async Task<ResultadoAPI> SolicitaCodigoArticulo(PeticionAPI peticion)
+        {
+            return CryptographyUtils.CrearResultado(await _articulosServicio.SolicitaCodigoArticulo());
+        }
         [HttpPost("ListaSucursales")]
         public async Task<ResultadoAPI> ListaSucursales(PeticionAPI peticion)
         {
