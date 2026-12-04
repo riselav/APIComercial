@@ -14,14 +14,14 @@ prov.nProveedor,prov.cDescripcionComercial
 , col.cNombreAsentamiento as DescripcionColonia
 ,mun.cNombreMunicipio
 , prov.cDescripcionFiscal,  prov.cDescripcionFiscal as RazonSocial, prov.cRFC
-, CC.nCatalogo as nTipoPersona, cc.cDescripcion as TipoPersona,prov.bActivo
+, CC.nCodigo as nTipoPersona, cc.cDescripcion as TipoPersona,prov.bActivo
 into #Proveedores
 FROM CAT_Proveedores prov (NOLOCK)
 LEFT JOIN CAT_Colonias col (NOLOCK) ON prov.cColonia=col.cColonia and prov.cCodigoPostal=col.cCodigoPostal
 LEFT JOIN CAT_CodigosPostales cp (NOLOCK) ON prov.cCodigoPostal=cp.cCodigoPostal
 LEFT JOIN CAT_Municipios mun (NOLOCK) ON mun.cEstado=cp.cEstado and mun.cMunicipio=cp.cMunicipio
 JOIN CAT_Catalogos CC (NOLOCK) ON CC.cNombre='Cat_TipoPersona'
-	AND CC.nCatalogo=prov.nTipoPersona
+	AND CC.nCodigo=prov.nTipoPersona
 WHERE 1=1
 
 SELECT *
