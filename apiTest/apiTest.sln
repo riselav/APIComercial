@@ -9,8 +9,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Voalaft.Data", "..\Voalaft.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Voalaft.Utilerias", "..\Voalaft.Utilerias\Voalaft.Utilerias.csproj", "{80F3A644-9F8C-46F5-BFFB-CD7C2AD5CC58}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiLicencias.AspNetCore", "..\..\..\ApiLicencias.Integration\src\ApiLicencias.AspNetCore\ApiLicencias.AspNetCore.csproj", "{DB12D124-40D4-435E-A980-B7AB474BBEAB}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -57,18 +55,6 @@ Global
 		{80F3A644-9F8C-46F5-BFFB-CD7C2AD5CC58}.Release|x64.Build.0 = Release|Any CPU
 		{80F3A644-9F8C-46F5-BFFB-CD7C2AD5CC58}.Release|x86.ActiveCfg = Release|Any CPU
 		{80F3A644-9F8C-46F5-BFFB-CD7C2AD5CC58}.Release|x86.Build.0 = Release|Any CPU
-		{DB12D124-40D4-435E-A980-B7AB474BBEAB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{DB12D124-40D4-435E-A980-B7AB474BBEAB}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{DB12D124-40D4-435E-A980-B7AB474BBEAB}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{DB12D124-40D4-435E-A980-B7AB474BBEAB}.Debug|x64.Build.0 = Debug|Any CPU
-		{DB12D124-40D4-435E-A980-B7AB474BBEAB}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{DB12D124-40D4-435E-A980-B7AB474BBEAB}.Debug|x86.Build.0 = Debug|Any CPU
-		{DB12D124-40D4-435E-A980-B7AB474BBEAB}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{DB12D124-40D4-435E-A980-B7AB474BBEAB}.Release|Any CPU.Build.0 = Release|Any CPU
-		{DB12D124-40D4-435E-A980-B7AB474BBEAB}.Release|x64.ActiveCfg = Release|Any CPU
-		{DB12D124-40D4-435E-A980-B7AB474BBEAB}.Release|x64.Build.0 = Release|Any CPU
-		{DB12D124-40D4-435E-A980-B7AB474BBEAB}.Release|x86.ActiveCfg = Release|Any CPU
-		{DB12D124-40D4-435E-A980-B7AB474BBEAB}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
