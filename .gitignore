@@ -95,3 +95,13 @@ dist-ssr
 **/bin/
 
 apiTest/bin/Debug/net8.0
+# Secretos
+appsettings.json
+appsettings.Production.json
+secrets.json
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
