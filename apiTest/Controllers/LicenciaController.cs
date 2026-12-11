@@ -11,16 +11,19 @@ namespace Voalaft.API.Controllers
     public class LicenciaController : ControllerBase
     {
         private readonly ILicenseGate _gate;
+        private readonly ILicenseTenantProvider _tenantProvider;
 
-        public LicenciaController(ILicenseGate gate)
+        public LicenciaController(ILicenseGate gate, ILicenseTenantProvider tenantProvider)
         {
             _gate = gate;
+            _tenantProvider = tenantProvider;
         }
 
         [HttpPost("Estado")]
         public async Task<ResultadoAPI> Estado()
         {
-            var snapshot = await _gate.GetAsync(cancellationToken: HttpContext.RequestAborted);
+            var tenant = _tenantProvider.GetTenant(HttpContext);
+            var snapshot = await _gate.GetAsync(tenant, cancellationToken: HttpContext.RequestAborted);
 
             var response = new
             {
