@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Voalaft.Data\Voalaft.Data.csproj" />
     <ProjectReference Include="..\Voalaft.Utilerias\Voalaft.Utilerias.csproj" />
+    <ProjectReference Include="..\..\..\ApiLicencias.Integration\src\ApiLicencias.AspNetCore\ApiLicencias.AspNetCore.csproj" />
   </ItemGroup>
 
 </Project>

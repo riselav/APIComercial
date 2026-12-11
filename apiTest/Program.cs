@@ -1,4 +1,5 @@
 using Voalaft.API.Middleware;
+using ApiLicencias.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -49,6 +50,7 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.RegistrarRepositorios();
 builder.Services.RegistrarServicios();
+builder.Services.AddApiLicencias(builder.Configuration);
 
 var app = builder.Build();
 
@@ -69,6 +71,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.UsePeticionApiMiddleware();
+app.UseApiLicencias();
 
 // Exigir la política también en endpoints (doble cinturón de seguridad)
 app.MapControllers().RequireCors("AllowFrontend");
