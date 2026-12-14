@@ -78,11 +78,19 @@ namespace Voalaft.API.Controllers
 
         private string GenerateToken(UsuarioLogin user)
         {
+            var tenantCode = _config.GetSection("Licensing:TenantCode").Value;
+            if (string.IsNullOrWhiteSpace(tenantCode))
+            {
+                throw new InvalidOperationException(
+                    "Licensing:TenantCode es obligatorio para emitir el tenant en la sesion autenticada.");
+            }
+
             var claims = new[]
             {
                 new Claim(ClaimTypes.Name, user.usuario_name),
                 new Claim(ClaimTypes.NameIdentifier, user.usuario_id),
-                new Claim(ClaimTypes.Role, "Admin")
+                new Claim(ClaimTypes.Role, "Admin"),
+                new Claim("tenant_id", tenantCode.Trim())
             };
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config.GetSection("JWT:key").Value));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256Signature);
