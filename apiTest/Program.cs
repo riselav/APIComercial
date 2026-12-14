@@ -1,5 +1,4 @@
 using Voalaft.API.Middleware;
-using Voalaft.API.Licensing;
 using ApiLicencias.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -52,15 +51,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.RegistrarRepositorios();
 builder.Services.RegistrarServicios();
 builder.Services.AddApiLicencias(builder.Configuration);
-builder.Services.AddSingleton<ILicenseTenantProvider, ClaimLicenseTenantProvider>();
 
-var licensingEnabled = builder.Configuration.GetValue<bool>("Licensing:Enabled");
-var licenseTenantCode = builder.Configuration.GetValue<string>("Licensing:TenantCode");
-if (licensingEnabled && string.IsNullOrWhiteSpace(licenseTenantCode))
-{
-    throw new InvalidOperationException(
-        "Licensing:TenantCode es obligatorio para emitir el tenant en la sesion autenticada.");
-}
 
 var app = builder.Build();
 
