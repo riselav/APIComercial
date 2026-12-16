@@ -1,6 +1,7 @@
 using ApiLicencias.AspNetCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Voalaft.API.Utils;
 
 namespace Voalaft.API.Controllers
@@ -12,11 +13,16 @@ namespace Voalaft.API.Controllers
     {
         private readonly ILicenseGate _gate;
         private readonly ILicenseTenantProvider _tenantProvider;
+        private readonly IOptions<ApiLicenciasOptions> _options;
 
-        public LicenciaController(ILicenseGate gate, ILicenseTenantProvider tenantProvider)
+        public LicenciaController(
+            ILicenseGate gate,
+            ILicenseTenantProvider tenantProvider,
+            IOptions<ApiLicenciasOptions> options)
         {
             _gate = gate;
             _tenantProvider = tenantProvider;
+            _options = options;
         }
 
         [HttpPost("Estado")]
@@ -38,7 +44,8 @@ namespace Voalaft.API.Controllers
                     .ToArray(),
                 checkedAt = snapshot.CheckedAt,
                 source = snapshot.Source.ToString(),
-                supportUrl = snapshot.SupportUrl
+                supportUrl = snapshot.SupportUrl,
+                enforced = _options.Value.Enforce
             };
 
             return CryptographyUtils.CrearResultado(response);
