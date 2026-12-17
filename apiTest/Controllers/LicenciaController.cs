@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using ApiLicencias.AspNetCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -29,7 +30,16 @@ namespace Voalaft.API.Controllers
         public async Task<ResultadoAPI> Estado()
         {
             var tenant = _tenantProvider.GetTenant(HttpContext);
-            var snapshot = await _gate.GetAsync(tenant, cancellationToken: HttpContext.RequestAborted);
+
+            // La identidad se toma del token autenticado, nunca del cuerpo.
+            var externalUserId = User.FindFirst("sub")?.Value
+                ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                ?? User.FindFirst("email")?.Value;
+
+            var snapshot = await _gate.GetAsync(
+                tenant,
+                externalUserId,
+                HttpContext.RequestAborted);
 
             var response = new
             {
