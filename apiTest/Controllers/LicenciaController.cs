@@ -37,7 +37,8 @@ namespace Voalaft.API.Controllers
             var snapshot = await _gate.GetAsync(
                 tenant,
                 externalUserId,
-                HttpContext.RequestAborted);
+                HttpContext.RequestAborted,
+                HttpContext.GetLicenseTraceId());
 
             var response = new
             {
